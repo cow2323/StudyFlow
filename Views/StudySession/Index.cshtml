@@ -29,16 +29,16 @@
         Create Study Session
     </a>
 
-    <!-- Navigation Tabs -->
-    <ul class="nav nav-underline mb-4" role="tablist">
+    <!-- Session Filter Buttons -->
+    <ul class="nav nav-underline mb-4" style="--bs-nav-link-color: #084298; --bs-nav-link-hover-color: #052c65;">
         <li class="nav-item">
-            <button type="button" id="allSessionsTab" class="nav-link active" aria-selected="true">
+            <button type="button" id="allSessionsTab" class="nav-link active" aria-pressed="true">
                 All Sessions
             </button>
         </li>
 
         <li class="nav-item">
-            <button type="button" id="mySessionsTab" class="nav-link" aria-selected="false">
+            <button type="button" id="mySessionsTab" class="nav-link" aria-pressed="false">
                 My Sessions
             </button>
         </li>
@@ -108,9 +108,9 @@
                     <div class="card-body p-3 d-flex flex-column">
 
                         <!-- Topic -->
-                        <h5 class="fw-bold">
+                        <h2 class="h5 fw-bold">
                             @session.Topic
-                        </h5>
+                        </h2>
 
                         <!-- Course and Description -->
                         <div class="mb-3">
@@ -325,8 +325,8 @@
                 allTab.classList.add("active");
                 myTab.classList.remove("active");
 
-                allTab.setAttribute("aria-selected", "true");
-                myTab.setAttribute("aria-selected", "false");
+                allTab.setAttribute("aria-pressed", "true");
+                myTab.setAttribute("aria-pressed", "false");
 
                 updateSessions();
             });
@@ -339,8 +339,8 @@
                 myTab.classList.add("active");
                 allTab.classList.remove("active");
 
-                myTab.setAttribute("aria-selected", "true");
-                allTab.setAttribute("aria-selected", "false");
+                myTab.setAttribute("aria-pressed", "true");
+                allTab.setAttribute("aria-pressed", "false");
 
                 updateSessions();
             });

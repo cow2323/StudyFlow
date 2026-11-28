@@ -1,4 +1,3 @@
-
 @{
     ViewData["Title"] = "Home";
     Layout = "_DashboardLayout";
@@ -14,8 +13,7 @@
             <!-- Left: Text -->
             <div class="col-lg-6">
 
-                <h1 class="fw-bold mb-3"
-                    style="color: #172B4D;">
+                <h1 class="fw-bold mb-3" style="color: #172B4D;">
                     Your space to study together.
                 </h1>
 
@@ -26,9 +24,7 @@
                 </p>
 
                 <!-- Main action -->
-                <a asp-controller="Room"
-                   asp-action="Index"
-                   class="btn btn-primary btn-lg">
+                <a asp-controller="Room" asp-action="Index" class="btn btn-primary btn-lg">
 
                     <i class="bi bi-search me-2"></i>
                     Find Rooms
@@ -40,10 +36,8 @@
             <!-- Right: Image -->
             <div class="col-lg-6">
 
-                <img src="~/images/Home_side.png"
-                     alt="Modern study room"
-                     class="img-fluid rounded-4 w-100 object-fit-cover"
-                     style="height: 350px;" />
+                <img src="~/images/Home_side.webp" alt="Modern study room"
+                     class="img-fluid rounded-4 w-100 object-fit-cover" style="height: 350px;" fetchpriority="high" />
 
             </div>
 
