@@ -1,0 +1,70 @@
+@model IEnumerable<StudyFlow.Models.Booking>
+
+
+@{
+    ViewData["Title"] = "Manage Bookings";
+    Layout = "_DashboardLayout";
+
+    // Map user IDs to email addresses
+    var userEmails = ViewBag.UserEmails as Dictionary<string, string>
+        ?? new Dictionary<string, string>();
+}
+
+
+<div class="container-fluid py-4">
+
+    <!-- Page header -->
+    <h1 class="fw-bold">Manage Bookings</h1>
+    <p class="text-muted mb-4">
+        View and manage all study room bookings.
+    </p>
+
+    <!-- Admin booking overview -->
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-3">All Bookings</h5>
+
+            @if (!Model.Any())
+            {
+                <!-- Empty state -->
+                <div class="alert alert-info">
+                    No bookings found.
+                </div>
+            }
+            else
+            {
+                <!-- Booking table -->
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Room</th>
+                                <th>Email</th>
+                                <th>Start Time</th>
+                                <th>End Time</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var booking in Model)
+                            {
+                                <tr>
+                                    <td>@booking.Id</td>
+                                    <td>Room @booking.RoomId</td>
+                                    <td>@(userEmails.GetValueOrDefault(booking.UserId, "Unknown user"))</td>
+                                    <td>@booking.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>@booking.EndTime.ToString("dd.MM.yyyy HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

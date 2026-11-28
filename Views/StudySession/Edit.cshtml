@@ -1,0 +1,99 @@
+@model StudyFlow.Models.StudySession
+
+@{
+    ViewData["Title"] = "Edit Study Session";
+    Layout = "_DashboardLayout";
+}
+
+<div class="container-fluid py-4">
+    <h1 class="fw-bold">Edit Study Session</h1>
+
+    <p class="text-muted mb-4">
+        Update your study session details.
+    </p>
+
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-4">
+
+            <form asp-action="Edit"
+                  asp-route-id="@Model.Id"
+                  method="post">
+
+                <input asp-for="Id" type="hidden" />
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="RoomId" class="form-label">
+                        Room ID
+                    </label>
+                    <input asp-for="RoomId"
+                           type="number"
+                           min="1"
+                           class="form-control" />
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="StartTime"
+                               class="form-label">Start Time</label>
+                        <input asp-for="StartTime"
+                               type="datetime-local"
+                               asp-format="{0:yyyy-MM-ddTHH:mm}"
+                               class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="EndTime"
+                               class="form-label">End Time</label>
+                        <input asp-for="EndTime"
+                               type="datetime-local"
+                               asp-format="{0:yyyy-MM-ddTHH:mm}"
+                               class="form-control" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Course" class="form-label"></label>
+                    <input asp-for="Course" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Topic" class="form-label"></label>
+                    <input asp-for="Topic" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="3"></textarea>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input asp-for="IsPublic"
+                           class="form-check-input" />
+                    <label asp-for="IsPublic"
+                           class="form-check-label">Public Session</label>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        Save Changes
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -13,10 +13,15 @@ namespace StudyFlow.DAL
         }
 
 
+
         public async Task<StudySession> GetStudySessionById(int id)
         {
-            return await _context.StudySessions.FindAsync(id); 
+            return await _context.StudySessions
+                .Include(s => s.Participants)
+                .Include(s => s.Room)
+                .FirstAsync(s => s.Id == id);
         }
+
 
         public async Task<List<StudySession>> GetAllAsync()
         {

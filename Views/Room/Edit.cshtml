@@ -1,0 +1,94 @@
+@model StudyFlow.Models.Room
+
+@{
+    ViewData["Title"] = "Edit Room";
+    Layout = "_DashboardLayout";
+}
+
+  
+<div class="container-fluid py-4">
+
+    <!-- Back to Study Rooms -->
+    <a asp-controller="Room" asp-action="Index" class="btn btn-light rounded-circle mb-3"
+       aria-label="Back to Study Rooms" title="Back to Study Rooms">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+
+    <!-- Page header -->
+    <h1 class="fw-bold">Edit Room</h1>
+
+    <p class="text-muted mb-4">
+        Update the information for this study room.
+    </p>
+
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-4">
+
+            <!-- Form for editing an existing room -->
+            <form asp-controller="Room" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <!-- Keep the room ID -->
+                <input asp-for="Id" type="hidden" />
+
+                <!-- Display general validation errors -->
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <!-- Room name -->
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label">
+                        Room Name
+                    </label>
+                    <input asp-for="Name" class="form-control" required />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <!-- Room location -->
+                <div class="mb-3">
+                    <label asp-for="Location" class="form-label">
+                        Location
+                    </label>
+                    <input asp-for="Location" class="form-control" required />
+                    <span asp-validation-for="Location" class="text-danger"></span>
+                </div>
+
+                <!-- Maximum room capacity -->
+                <div class="mb-3">
+                    <label asp-for="Capacity" class="form-label">
+                        Capacity
+                    </label>
+                    <input asp-for="Capacity" type="number" min="1" class="form-control" required />
+                    <span asp-validation-for="Capacity" class="text-danger"></span>
+                </div>
+
+                <!-- Optional room description -->
+                <div class="mb-4">
+                    <label asp-for="Description" class="form-label">
+                        Description (Optional)
+                    </label>
+                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                </div>
+
+                <!-- Form actions -->
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-2"></i>
+                        Save Changes
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Enable client-side validation -->
+    <partial name="_ValidationScriptsPartial" />
+}

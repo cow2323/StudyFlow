@@ -97,7 +97,8 @@ public class StudySessionsControllerTests
 
 
     [Fact]
-    public void CreateGet_ReturnsViewWithDefaultTimesInTheFuture()
+    /* public void CreateGet_ReturnsViewWithDefaultTimesInTheFuture() */
+    public async Task CreateGet_ReturnsViewWithDefaultTimesInTheFuture()
     {
         //Arrange
 
@@ -105,7 +106,8 @@ public class StudySessionsControllerTests
 
 
         //Act
-        var result = controller.Create();
+        /* var result = controller.Create(); */
+        var result = await controller.Create();
 
         //Assert
         var viewResult = Assert.IsType<ViewResult>(result);

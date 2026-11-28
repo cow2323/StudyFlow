@@ -19,112 +19,124 @@
             <!-- Form fields will go here -->
 
             <form asp-action="Create" method="post">
+                
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
-            <!-- Room Selection -->
-            <div class="mb-3">
-                <label for="roomSelect" class="form-label fw-semibold">
-                    Room
-                </label>
+                <!-- Room Selection -->
+                <div class="mb-3">
+                    <label for="roomSelect" class="form-label fw-semibold">
+                        Room
+                    </label>
 
-                <select asp-for="RoomId" d="roomSelect" name="RoomId" class="form-select" required>
-                    <option value="" selected disabled>Select a room</option>
-                    <option value="1">Room 1</option>
-                    <option value="2">Room 2</option>
-                    <option value="3">Room 3</option>
-                </select>
-            </div>
+                    
+                    <select asp-for="RoomId" id="roomSelect" class="form-select" required
+                            oninvalid="this.setCustomValidity('Please select a room to create your study session.')"
+                            onchange="this.setCustomValidity('')">
 
-            <!-- Date and Time -->
-            <div class="row g-3 mb-3">
+                        <option value="">Select a room</option>
+
+                        @* Display rooms loaded from the database *@
+                        @foreach (var room in (IEnumerable<StudyFlow.Models.Room>)ViewBag.Rooms)
+                        {
+                            <option value="@room.Id">@room.Name</option>
+                        }
+                    </select>
+
+                </div>
+
+                <!-- Date and Time -->
+                <div class="row g-3 mb-3">
 
                 
 
-                <!-- Start Time -->
-                <div class="col-md-4">
-                    <label for="startTime" class="form-label fw-semibold">
-                        Start Time
-                    </label>
-                    <input asp-for="StartTime" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" step="60" required />
-                </div>
-
-                <!-- End Time -->
-                <div class="col-md-4">
-                    <label for="endTime" class="form-label fw-semibold">
-                        End Time
-                    </label>
-                    <input asp-for="EndTime" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" step="60" required />
-                </div>
-
-
-                <!-- Course and Topic -->
-                <div class="row g-3 mb-3">
-
-                    <!-- Course -->
-                    <div class="col-md-6">
-                        <label for="course" class="form-label fw-semibold">
-                            Course
+                    <!-- Start Time -->
+                    <div class="col-md-4">
+                        <label for="startTime" class="form-label fw-semibold">
+                            Start Time
                         </label>
-
-                        <input asp-for="Course" type="text" id="course" name="Course" class="form-control" placeholder="e.g. ITPE3200"
+                        <input asp-for="StartTime" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" step="60"
                                required />
                     </div>
 
-                    <!-- Topic -->
-                    <div class="col-md-6">
-                        <label for="topic" class="form-label fw-semibold">
-                            Topic
+                    <!-- End Time -->
+                    <div class="col-md-4">
+                        <label for="endTime" class="form-label fw-semibold">
+                            End Time
                         </label>
-
-                        <input asp-for="Topic" type="text" id="topic" name="Topic" class="form-control" placeholder="e.g. React and MVC"
+                        <input asp-for="EndTime" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" step="60"
                                required />
                     </div>
 
 
-                    <!-- Description -->
-                    <div class="mb-3">
-                        <label for="description" class="form-label fw-semibold">
-                            Description (Optional)
-                        </label>
+                    <!-- Course and Topic -->
+                    <div class="row g-3 mb-3">
 
-                        <textarea asp-for="Description" id="description" name="Description" class="form-control" rows="3"
-                                  placeholder="Write a short description of your study session..."></textarea>
-                    </div>
+                        <!-- Course -->
+                        <div class="col-md-6">
+                            <label for="course" class="form-label fw-semibold">
+                                Course
+                            </label>
 
-                    <!-- Session Visibility -->
-                    <div class="mb-4">
-                        <label for="isPublic" class="form-label fw-semibold">
-                            Session Visibility
-                        </label>
-
-                        <select asp-for="IsPublic" id="isPublic" name="IsPublic" class="form-select">
-                            <option value="true">Public</option>
-                            <option value="false">Private</option>
-                        </select>
-
-                        <div class="form-text">
-                            Choose whether other students can discover this session.
+                            <input asp-for="Course" type="text" id="course" name="Course" class="form-control"
+                                   placeholder="e.g. ITPE3200" required />
                         </div>
-                    </div>
 
-                    <!-- Form Actions -->
-                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <!-- Topic -->
+                        <div class="col-md-6">
+                            <label for="topic" class="form-label fw-semibold">
+                                Topic
+                            </label>
 
-                        <a asp-controller="StudySession" asp-action="Index" class="btn btn-outline-secondary">
-                            Cancel
-                        </a>
+                            <input asp-for="Topic" type="text" id="topic" name="Topic" class="form-control"
+                                   placeholder="e.g. React and MVC" required />
+                        </div>
 
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-plus-circle me-2"></i>
-                            Create Session
-                        </button>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label for="description" class="form-label fw-semibold">
+                                Description (Optional)
+                            </label>
+
+                            <textarea asp-for="Description" id="description" name="Description" class="form-control"
+                                      rows="3" placeholder="Write a short description of your study session..."></textarea>
+                        </div>
+
+                        <!-- Session Visibility -->
+                        <div class="mb-4">
+                            <label for="isPublic" class="form-label fw-semibold">
+                                Session Visibility
+                            </label>
+
+                            <select asp-for="IsPublic" id="isPublic" name="IsPublic" class="form-select">
+                                <option value="true">Public</option>
+                                <option value="false">Private</option>
+                            </select>
+
+                            <div class="form-text">
+                                Choose whether other students can discover this session.
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+
+                            <a asp-controller="StudySession" asp-action="Index" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-plus-circle me-2"></i>
+                                Create Session
+                            </button>
+
+                        </div>
+
 
                     </div>
 
 
                 </div>
-
-
-            </div>
 
             </form>
 
@@ -135,7 +147,7 @@
 
 @section Scripts {
 
-    <partial name= "_ValidationScriptsPartial"/>
+    <partial name="_ValidationScriptsPartial" />
 
 
 }

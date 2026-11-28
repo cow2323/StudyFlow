@@ -30,7 +30,7 @@ namespace StudyFlow.Controllers
         {
 
             string? userId = _userManager.GetUserId(User);
-            if (userId == null) return  RedirectToAction("Login", "User"); 
+            if (userId == null) return RedirectToAction("Login", "User");
 
 
             var bookings = await _context.Bookings
@@ -40,6 +40,50 @@ namespace StudyFlow.Controllers
 
             return View(bookings);
         }
+
+        // Display all bookings for Admin
+        [HttpGet]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> ManageBookings()
+        {
+            // Get all bookings regardless of owner
+            var bookings = await _context.Bookings
+                .AsNoTracking()
+                .OrderBy(b => b.StartTime)
+                .ToListAsync();
+
+            // Get user emails for the Admin booking overview
+            var users = await _context.Users
+                .AsNoTracking()
+                .Select(u => new { u.Id, u.Email })
+                .ToListAsync();
+
+            ViewBag.UserEmails = users.ToDictionary(
+                u => u.Id,
+                u => u.Email ?? "Unknown user");
+
+
+            return View(bookings);
+        }
+
+        // Display the Admin Edit Booking form
+        [HttpGet]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> AdminEdit(int id)
+        {
+            // Admin can find bookings regardless of owner
+            var booking = await _context.Bookings
+                .AsNoTracking()
+                .FirstOrDefaultAsync(b => b.Id == id);
+
+            if (booking == null)
+            {
+                return NotFound();
+            }
+
+            return View(booking);
+        }
+
 
         [HttpGet]
         [Authorize]
@@ -73,9 +117,6 @@ namespace StudyFlow.Controllers
             string? userId = _userManager.GetUserId(User);
 
 
-
-
-
             if (string.IsNullOrEmpty(userId))
             {
                 return RedirectToAction("Login", "User");
@@ -96,10 +137,12 @@ namespace StudyFlow.Controllers
 
             if (ModelState.IsValid)
             {
-                bool overlap = await _context.Bookings.AnyAsync(b =>
-                    b.RoomId == model.RoomId &&
-                    b.StartTime < model.EndTime &&
-                    model.StartTime < b.EndTime);
+
+                bool overlap = await _bookingRepository.HasOverlapAsync(
+                    model.RoomId,
+                    model.StartTime,
+                    model.EndTime);
+
 
                 if (overlap)
                 {
@@ -114,6 +157,16 @@ namespace StudyFlow.Controllers
                 return View(model);
             }
 
+
+            // Check if the room exists
+            var room = await _context.Rooms.FindAsync(model.RoomId);
+
+            if (room == null)
+            {
+                return NotFound();
+            }
+
+            // Create and save the booking
             var booking = new Booking
             {
                 UserId = userId,
@@ -125,13 +178,7 @@ namespace StudyFlow.Controllers
             _context.Bookings.Add(booking);
             await _context.SaveChangesAsync();
 
-            var room = await _context.Rooms.FindAsync(model.RoomId);
-
-            if (room == null)
-            {
-                return NotFound();
-            }
-
+            // Show booking confirmation
             var confirmedViewModel = new BookingConfirmedViewModel
             {
                 RoomId = booking.RoomId,
@@ -143,15 +190,14 @@ namespace StudyFlow.Controllers
             return View("Confirmed", confirmedViewModel);
         }
 
+
         [HttpGet]
         [Authorize]
         public async Task<IActionResult> Edit(int id)
         {
-                string? userId = _userManager.GetUserId(User);
-    var booking = await _context.Bookings
-        .FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId);
-
-    if (booking == null) return NotFound();
+            string? userId = _userManager.GetUserId(User);
+            var booking = await _context.Bookings
+                .FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId);
 
             if (booking == null)
             {
@@ -194,12 +240,17 @@ namespace StudyFlow.Controllers
             }
             ModelState.Remove(nameof(Booking.UserId));
 
+
             if (!ModelState.IsValid)
             {
                 return View(booking);
             }
 
-            var existingBooking = await _context.Bookings.FindAsync(id);
+            // Only the booking owner can update the booking
+            string? userId = _userManager.GetUserId(User);
+
+            var existingBooking = await _context.Bookings
+                .FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId);
 
             if (existingBooking == null)
             {
@@ -214,17 +265,16 @@ namespace StudyFlow.Controllers
 
             return RedirectToAction(nameof(Index));
         }
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize]
         public async Task<IActionResult> Delete(int id)
         {
-    string? userId = _userManager.GetUserId(User);
-    var booking = await _context.Bookings
-        .FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId);
+            string? userId = _userManager.GetUserId(User);
+            var booking = await _context.Bookings
+                .FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId);
 
-    if (booking == null) return NotFound();
+            if (booking == null) return NotFound();
 
             if (booking != null)
             {
