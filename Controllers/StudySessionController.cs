@@ -41,22 +41,7 @@ public class StudySessionController : Controller
 
         return View(sessions);
     }
-    // Load all rooms from the database for the dropdown list
-    /* [HttpGet]
-    [Authorize]
-    public async Task<IActionResult> Create()
-    {
-        ViewBag.Rooms = await _context.Rooms
-            .OrderBy(r => r.Name)
-            .ToListAsync();
 
-        return View(new StudySessionViewModel
-        {
-            StartTime = DateTime.Now.AddHours(1),
-            EndTime = DateTime.Now.AddHours(2)
-        });
-    }
- */
 
     [HttpGet]
     [Authorize]
@@ -123,7 +108,7 @@ public class StudySessionController : Controller
          {
              return View(model);
          } */
-         
+
         if (!ModelState.IsValid)
         {
             // Reload rooms when validation fails
@@ -217,10 +202,12 @@ public class StudySessionController : Controller
                 p.UserId == userId &&
                 p.IsHost);
 
-        if (!isHost)
+
+        if (!isHost && !User.IsInRole("Admin"))
         {
             return Forbid();
         }
+
 
         // Prevent editing past study sessions
         if (session.EndTime <= DateTime.Now)
@@ -252,7 +239,13 @@ public class StudySessionController : Controller
 
         var host = await _context.StudySessionParticipants
             .FirstOrDefaultAsync(p => p.IsHost && p.Session.Id == existing.Id);
-        if (_userManager.GetUserId(User) != host?.UserId) return Forbid();
+
+        if (_userManager.GetUserId(User) != host?.UserId
+            && !User.IsInRole("Admin"))
+        {
+            return Forbid();
+        }
+
 
         // Prevent editing past study sessions
 
@@ -374,8 +367,10 @@ public class StudySessionController : Controller
         bool isHost = session.Participants.Any(p =>
             p.UserId == userId && p.IsHost);
 
-        if (!isHost)
+        if (!isHost && !User.IsInRole("Admin"))
+        {
             return Forbid();
+        }
 
         var booking = session.BookingReference;
 

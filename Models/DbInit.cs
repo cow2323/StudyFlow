@@ -57,17 +57,36 @@ namespace StudyFlow.Models
                 }
             }
 
-            // Assign Admin role to test user3
+
+            // Find or create the Admin test user
             var adminUser = userManager
-                .FindByEmailAsync("user3@users.com")
+                .FindByEmailAsync("Admin1@admin.com")
                 .GetAwaiter().GetResult();
 
             if (adminUser == null)
             {
-                throw new Exception("Admin test user user3@users.com was not found.");
+                adminUser = new IdentityUser
+                {
+                    UserName = "Admin1@admin.com",
+                    Email = "Admin1@admin.com",
+                    EmailConfirmed = true
+                };
+
+                var createResult = userManager
+                    .CreateAsync(adminUser, "Password123!")
+                    .GetAwaiter().GetResult();
+
+                if (!createResult.Succeeded)
+                {
+                    throw new Exception(
+                        string.Join(", ",
+                            createResult.Errors.Select(e => e.Description)));
+                }
             }
 
-            if (!userManager.IsInRoleAsync(adminUser, "Admin").GetAwaiter().GetResult())
+            // Assign the Admin role
+            if (!userManager.IsInRoleAsync(adminUser, "Admin")
+                .GetAwaiter().GetResult())
             {
                 var result = userManager
                     .AddToRoleAsync(adminUser, "Admin")
@@ -76,10 +95,11 @@ namespace StudyFlow.Models
                 if (!result.Succeeded)
                 {
                     throw new Exception(
-                        "Failed to assign Admin role: " +
-                        string.Join(", ", result.Errors.Select(e => e.Description)));
+                        string.Join(", ",
+                            result.Errors.Select(e => e.Description)));
                 }
             }
+
 
 
             if (!context.Rooms.Any())
